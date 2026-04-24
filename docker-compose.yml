@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ipbd_wired_postgres
+    environment:
+      POSTGRES_DB: ipbd_wired_db
+      POSTGRES_USER: ipbd_wired_user
+      POSTGRES_PASSWORD: ipbd_wired_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - ipbd_wired_postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  airflow:
+    image: apache/airflow:2.9.1
+    container_name: ipbd_airflow
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+    command: bash -c "airflow db init && airflow webserver & airflow scheduler"
+    
+volumes:
+  ipbd_wired_postgres_data:
+
+  
